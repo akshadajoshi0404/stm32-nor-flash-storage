@@ -1,0 +1,47 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build firmware (Debug)",
+      "type": "shell",
+      "command": "cmake --workflow --preset fw-debug",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Build firmware (Release)",
+      "type": "shell",
+      "command": "cmake --workflow --preset fw-release",
+      "group": "build",
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Flash firmware (ST-Link)",
+      "type": "shell",
+      "command": "openocd",
+      "args": [
+        "-f", "openocd/stm32f103_stlink.cfg",
+        "-c", "program build/fw-debug/nor_storage.elf verify reset exit"
+      ],
+      "dependsOn": "Build firmware (Debug)",
+      "problemMatcher": []
+    },
+    {
+      "label": "Run host tests",
+      "type": "shell",
+      "command": "cmake --workflow --preset host-tests",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Mass-erase MCU flash (recover a locked/bricked board)",
+      "type": "shell",
+      "command": "openocd",
+      "args": [
+        "-f", "openocd/stm32f103_stlink.cfg",
+        "-c", "init; reset halt; stm32f1x mass_erase 0; exit"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}

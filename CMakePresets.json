@@ -1,0 +1,80 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "fw-debug",
+      "displayName": "Firmware - Debug (-Og -g3)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/fw-debug",
+      "toolchainFile": "${sourceDir}/cmake/arm-none-eabi.cmake",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+    },
+    {
+      "name": "fw-release",
+      "displayName": "Firmware - Release (-Os)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/fw-release",
+      "toolchainFile": "${sourceDir}/cmake/arm-none-eabi.cmake",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "MinSizeRel" }
+    },
+    {
+      "name": "host-tests",
+      "displayName": "Host unit + simulation tests",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/host",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_COMPILER": "gcc"
+      }
+    },
+    {
+      "name": "host-coverage",
+      "displayName": "Host tests with gcov coverage",
+      "inherits": "host-tests",
+      "binaryDir": "${sourceDir}/build/host-coverage",
+      "cacheVariables": { "ENABLE_COVERAGE": "ON" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "fw-debug",      "configurePreset": "fw-debug" },
+    { "name": "fw-release",    "configurePreset": "fw-release" },
+    { "name": "host-tests",    "configurePreset": "host-tests" },
+    { "name": "host-coverage", "configurePreset": "host-coverage" }
+  ],
+  "testPresets": [
+    {
+      "name": "host-tests",
+      "configurePreset": "host-tests",
+      "output": { "outputOnFailure": true, "verbosity": "default" }
+    },
+    {
+      "name": "host-coverage",
+      "configurePreset": "host-coverage",
+      "output": { "outputOnFailure": true }
+    }
+  ],
+  "workflowPresets": [
+    {
+      "name": "fw-debug",
+      "steps": [
+        { "type": "configure", "name": "fw-debug" },
+        { "type": "build",     "name": "fw-debug" }
+      ]
+    },
+    {
+      "name": "fw-release",
+      "steps": [
+        { "type": "configure", "name": "fw-release" },
+        { "type": "build",     "name": "fw-release" }
+      ]
+    },
+    {
+      "name": "host-tests",
+      "steps": [
+        { "type": "configure", "name": "host-tests" },
+        { "type": "build",     "name": "host-tests" },
+        { "type": "test",      "name": "host-tests" }
+      ]
+    }
+  ]
+}
