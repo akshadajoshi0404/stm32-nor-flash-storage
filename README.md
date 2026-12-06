@@ -1,4 +1,6 @@
 # Power-Fail-Safe Storage Stack for SPI NOR Flash
+[![CI](https://github.com/akshadajoshi0404/stm32-nor-flash-storage/actions/workflows/ci.yml/badge.svg)](https://github.com/akshadajoshi0404/stm32-nor-flash-storage/actions/workflows/ci.yml)
+
 ### STM32F103 (Cortex-M3) + Winbond W25Q128JV · bare-metal C · DMA · wear levelling · host-tested
 
 A complete storage stack written from scratch, from register-level drivers up to a key-value store. A sudden power cut cannot corrupt it, and it spreads wear evenly across the flash.

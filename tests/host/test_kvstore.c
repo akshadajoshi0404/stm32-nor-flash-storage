@@ -149,7 +149,7 @@ static void test_kv_gc_reclaims_space_and_levels_wear(void)
     /* 20k updates of 5 keys into 8 sectors: each sector is erased many times.
      * A circular log must spread those erases evenly. */
     uint8_t val[100];
-    char key[8];
+    char key[16];   /* roomy: sanitizer builds lose snprintf range info */
     TEST_ASSERT(setup(8U));
     for (uint32_t i = 0; i < 20000U; i++) {
         snprintf(key, sizeof key, "k%u", (unsigned)(i % 5U));
@@ -263,7 +263,7 @@ static void test_kv_random_ops_match_reference_model(void)
 {
     static model_t model[MODEL_KEYS];
     uint32_t rng = 0xBADC0DEU;
-    char key[8];
+    char key[16];   /* roomy: sanitizer builds lose snprintf range info */
     uint8_t buf[KV_MAX_VAL_LEN];
     memset(model, 0, sizeof model);
     TEST_ASSERT(setup(6U));

@@ -82,7 +82,7 @@ static void model_apply(model_t *m, const op_t *op)
 /* Apply one op to the store. Returns false if power died during it. */
 static bool store_apply(kv_t *kv, const nor_sim_t *sim, const model_t *m, const op_t *op, char *why, size_t why_n)
 {
-    char key[8];
+    char key[16];   /* roomy: sanitizer builds lose snprintf range info */
     key_name(key, sizeof key, op->key);
     status_t st;
     if (op->del) {
@@ -123,7 +123,7 @@ static bool count_cb(const char *key, size_t len, void *user)
 static bool verify(kv_t *kv, const model_t *m, const op_t *pending, char *why, size_t why_n)
 {
     uint8_t buf[KV_MAX_VAL_LEN];
-    char key[8];
+    char key[16];   /* roomy: sanitizer builds lose snprintf range info */
     int expected_min = 0;
     int expected_max = 0;
 
@@ -269,7 +269,8 @@ static void power_cut_campaign(uint32_t seed, bool erase_only, uint32_t *cuts_do
         why[0] = '\0';
         int r = run_cut(&sim, &f, &kv, snapshot, &base, seed, cut, erase_only, why, sizeof why);
         if (r < 0) {
-            printf("    seed %u, cut at %s op #%d: %s\n", (unsigned)seed,
+            /* file:line prefix so CI turns this into a readable annotation */
+            printf("    %s:%d: seed %u, cut at %s op #%d: %s\n", __FILE__, __LINE__, (unsigned)seed,
                    erase_only ? "erase" : "flash", (int)cut, why);
             free(snapshot);
             nor_sim_free(&sim);
@@ -319,7 +320,7 @@ static void test_power_loss_no_resurrection_after_torn_erase(void)
     nor_sim_t sim;
     nor_flash_t f;
     uint8_t big[200];
-    char key[8];
+    char key[16];   /* roomy: sanitizer builds lose snprintf range info */
     uint8_t last_ok[4] = { 0, 0, 0, 0 };
     bool have[4] = { false, false, false, false };
 
