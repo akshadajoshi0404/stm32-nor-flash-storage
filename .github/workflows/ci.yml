@@ -32,13 +32,13 @@ jobs:
         shell: bash
         run: |
           [ -f ctest.log ] || exit 0
-          grep -E "power cuts|torn erases|wear:|test\(s\)" ctest.log | sed -E 's/^[0-9]+: +//' | while read -r line; do
+          grep -E "power cuts|torn erases|wear:|random ops:|test\(s\)" ctest.log | grep -v "^2:" | sed -E 's/^[0-9]+: +//' | while read -r line; do
             echo "::notice title=host-tests::$line"
           done
           {
             echo "## Host test results"
             echo '```'
-            grep -E "^\s*[0-9]+: \[(FAIL| OK )\]|power cuts|torn erases|wear:|test\(s\)|tests passed|tests failed" ctest.log | sed -E 's/^[0-9]+: //'
+            grep -E "^\s*[0-9]+: \[(FAIL| OK )\]|power cuts|torn erases|wear:|random ops:|test\(s\)|tests passed|tests failed" ctest.log | sed -E 's/^[0-9]+: //'
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -63,7 +63,7 @@ jobs:
           grep -E "FLASH:|RAM:" size.log | while read -r line; do
             echo "::notice title=firmware (release)::$line"
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: nor_storage-firmware
           path: |

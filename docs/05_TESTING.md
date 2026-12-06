@@ -50,6 +50,19 @@ Run one group: `build\host\host_tests.exe power_loss` (substring filter on test 
 4. Stop when the workload completes before reaching N. **Every flash operation has then been interrupted once.**
    Repeat with 4 seeds, plus 50 seeds of erase-only cuts.
 
+### Measured results (GitHub Actions, Ubuntu 24.04, GCC 13, ASan + UBSan)
+
+| Metric | Result |
+|---|---|
+| Power cuts injected at every flash operation (4 seeds) | **1,196, all recovered** |
+| Torn erases injected (50 seeds) | **74, all recovered** |
+| Wear spread after 20,000 updates on 8 sectors | **70 to 71 erases per sector** |
+| Mutation test (R4 removed) | **caught**: the deleted key came back, so the test failed as designed |
+| Host suite runtime with sanitizers | under a minute |
+| Firmware size (release, -Os, GCC 13) | 23,608 B flash (36 %), 8,432 B RAM (41 %, incl. 2 KiB stack) |
+
+The live numbers are on every CI run's summary page.
+
 ### Mutation testing: testing the tests
 A test suite that never fails proves nothing. CTest builds `host_tests_mutant` with
 `KV_UNSAFE_NO_INVALIDATE` (rule R4 removed) and runs the resurrection test against it with

@@ -302,7 +302,10 @@ static void test_kv_random_ops_match_reference_model(void)
             }
         }
     }
-    TEST_ASSERT(s_kv.c.gc_runs > 100U);
+    /* kv->c counters restart at every mount (10 % of steps reboot), so count
+     * GC work with the simulator's erase counter, which survives "reboots". */
+    printf("    random ops: %u sector erases by GC across all reboots\n", (unsigned)s_sim.erase_calls);
+    TEST_ASSERT(s_sim.erase_calls > 100U);
     TEST_ASSERT_EQ(s_sim.violations, 0);
     teardown();
 }

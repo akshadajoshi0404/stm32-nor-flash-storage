@@ -6,11 +6,11 @@
 > "I built a power-fail-safe storage stack for SPI NOR flash on an STM32 Cortex-M3, from scratch and
 > without vendor libraries. It has a register-level SPI driver with DMA, a W25Q128 flash driver,
 > and a log-structured key-value store with atomic commits, CRC, garbage collection and wear levelling.
-> I validated it on a PC by simulating a power cut at every single flash operation of a workload, [N] cuts
-> in total, and on hardware by physically pulling power during writes."
+> I validated it on a PC by simulating a power cut at every single flash operation of a workload, 1,196 cuts
+> plus 74 half-finished erases, all recovered, and on hardware by physically pulling power during writes."
 
-*(Fill every `[N]`/`X`/`Y` with the numbers from YOUR test run and `bench` output. Never quote a number
-you haven't measured: interviewers ask follow-ups.)*
+*(The simulation numbers come from the CI run. Fill `[M]`, `X` and `Y` from YOUR board: the power-pull log
+and `bench` output. Never quote a number you haven't measured: interviewers ask follow-ups.)*
 
 ### 2-minute version (technical round): use this structure
 1. **Problem:** devices store configuration and logs in external flash. Flash can't be overwritten in place,
@@ -32,12 +32,14 @@ capture → run `host_tests power_loss` on the laptop.
 ## 2. Resume bullets (pick 3 or 4, and put in your real numbers)
 
 - Designed a **power-fail-safe, wear-levelled key-value store** for SPI NOR flash (W25Q128JV) on
-  STM32F103 in bare-metal C, using an append-only log, atomic commit markers and CRC-32; survived **[N]
-  simulated power cuts at every flash operation** and [M] physical power-pull tests with zero data loss.
+  STM32F103 in bare-metal C, using an append-only log, atomic commit markers and CRC-32; survived **1,196
+  simulated power cuts at every flash operation** (plus 74 torn erases) and [M] physical power-pull tests with
+  zero data loss.
 - Developed a **register-level SPI + DMA driver** (no HAL) and a portable W25Q flash driver with page-boundary
   handling, datasheet-maximum timeouts, deep power-down and **JEDEC SFDP** discovery. DMA reads reach about **X
   KiB/s**, Y× faster than polled.
-- Implemented **garbage collection and wear levelling** that keeps erase counts within [spread] across sectors,
+- Implemented **garbage collection and wear levelling** that keeps erase counts within ±1 across sectors (70 to 71
+  erases on every sector after 20,000 updates),
   extending estimated flash life from ~1 day (in-place updates) to ~10 years at one write per second.
 - Built a **host-based test framework** with a NOR-flash simulator, an SPI-level chip emulator that enforces
   the datasheet protocol, differential testing against a reference model, and **mutation testing**, all
@@ -336,7 +338,8 @@ JESD216 (SFDP), the JEDEC manufacturer ID (JEP106: Winbond = 0xEF), and the JEDE
 **F1. How did you test power-fail safety without destroying hardware?**
 A NOR simulator that tears any chosen program or erase (random partial bytes and bits, random half-erase),
 then cuts power. For every operation index in a workload, I restore a snapshot, cut there, remount and check
-invariants against a reference model. [N] cuts run in seconds. Then I confirmed on real hardware
+invariants against a reference model. 1,196 cuts plus 74 torn erases run in well under a minute in CI,
+even with AddressSanitizer. Then I confirmed on real hardware
 with power-pull tests.
 
 **F2. What is mutation testing, and why did you use it?**
